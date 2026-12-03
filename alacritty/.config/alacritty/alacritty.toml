@@ -18,3 +18,8 @@ padding = { x = 15, y = 20 }
 
 [font.normal]
 family = "CaskaydiaMono Nerd Font"
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

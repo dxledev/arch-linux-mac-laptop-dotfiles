@@ -24,6 +24,11 @@ vim.keymap.set("n", "<leader>cw", "<cmd>%s/\\s\\+$//e<cr>", {
   desc = "Remove Trailing Whitespace",
 })
 
+vim.keymap.set("n", "<leader>mc", function()
+  local multicursor_namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+  vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+end, { desc = "Clear multicursors" })
+
 vim.keymap.set("n", "<leader>bh", "<cmd>BufferLineMovePrev<cr>", {
   desc = "Move buffer left",
 })
@@ -52,3 +57,37 @@ vim.keymap.set("n", "<C-,>", increase_window_width, { desc = "Increase window wi
 
 vim.keymap.set("n", "<C-w>>", decrease_window_width, { desc = "Decrease window width by 5%" })
 vim.keymap.set("n", "<C-.>", decrease_window_width, { desc = "Decrease window width by 5%" })
+
+vim.keymap.set("n", "<leader>uy", function()
+  require("utils.zen").toggle()
+end, { desc = "Toggle Zen Mode (no syntax highlighting)" })
+
+-- Whitespace markers (list) + indent guides, individually and together.
+-- Snacks toggles read live state, so which-key labels stay in sync.
+do
+  do
+    local function guides_on()
+      return Snacks.indent.enabled
+    end
+    local function set_guides(on)
+      if on then
+        Snacks.indent.enable()
+      else
+        Snacks.indent.disable()
+      end
+    end
+
+    Snacks.toggle.option("list", { name = "Visible Whitespace" }):map("<leader>u.")
+
+    Snacks.toggle({
+      name = "Whitespace + Indent Guides",
+      get = function()
+        return vim.wo.list or guides_on()
+      end,
+      set = function(state)
+        vim.wo.list = state
+        set_guides(state)
+      end,
+    }):map("<leader>u,")
+  end
+end
